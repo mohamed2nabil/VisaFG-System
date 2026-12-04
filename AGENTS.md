@@ -1,0 +1,28 @@
+# Instructions for AI coding agents
+
+## Current phase
+
+This repository is in planning only. Do not create application code until the user explicitly asks to begin implementation and the P0 decisions in the specification's decision register are resolved. During planning, edit planning documents only.
+
+## Read before each task
+
+Read, in order: this file; `.specify/memory/constitution.md`; the feature `spec.md`; `plan.md`; then only the task and referenced contract/data-model sections needed for the assigned work. For implementation, select one task ID (or one explicitly marked `[P]` peer) and stop at its acceptance criteria.
+
+## Low-cost model operating rules
+
+- Do not infer missing product, legal, provider, or hosting facts. Mark a question `OPEN` and ask the user.
+- Before editing, state the task ID, files expected to change, and acceptance checks. Keep each change narrow and independently reviewable.
+- Preserve existing decisions. Propose architecture changes as a written decision first; do not silently redesign.
+- Keep changes traceable to FR/SC IDs and task IDs. Update task status only after its acceptance criteria are met.
+- Never claim tests, builds, provider access, or deployment succeeded unless actually run and observed.
+- Do not add dependencies, paid services, or secrets without documenting the reason and a low-cost option.
+- Never put personal data, passports, SMS contents, OTPs, tokens, or credentials in source control, screenshots, fixtures, or ordinary logs.
+- If a task is ambiguous, security-sensitive, or conflicts with a constitution principle, stop and ask rather than guess.
+
+## Provider and automation boundary
+
+Do not create browser automation or networking features to evade appointment-provider controls. CAPTCHA/anti-bot/queue/rate-limit bypass, fingerprint spoofing, IP rotation/proxy rotation to evade restrictions, account/session multiplication to increase access, and unauthorized scraping are prohibited. Per-booking session isolation is permitted only for data separation, correctness, and user-visible operation through a provider-authorized interface. Prefer an official API or documented permitted workflow; otherwise use human-directed/manual steps and stop at provider challenges. Respect published terms, quotas, and user confirmation requirements.
+
+## Quality gate
+
+For any future implementation task, add/update tests only as scoped by the task, run the stated checks, report exact results, and do not proceed to dependent tasks when a check fails. (The current request is documentation-only; no tests are run.)

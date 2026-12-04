@@ -1,0 +1,46 @@
+openapi: 3.1.0
+info:
+  title: VisaFG Desktop Agent Protocol
+  version: 0.1.0-draft
+  description: Logical v1 protocol; prefer outbound authenticated HTTPS. No provider-control evasion features.
+servers:
+  - url: https://{host}/agent/v1
+    variables:
+      host: { default: localhost }
+security:
+  - deviceBearer: []
+paths:
+  /enroll:
+    post:
+      security: []
+      summary: Redeem one-time enrollment challenge and register device key
+      responses:
+        '201': { description: Device credential issued once }
+        '410': { description: Expired or consumed challenge }
+  /heartbeat:
+    post:
+      summary: Report version, health, and active session IDs
+      responses:
+        '204': { description: Accepted }
+  /work:
+    get:
+      summary: Poll for work scoped to enrolled agent; long polling optional
+      responses:
+        '200': { description: Work item or empty response; no secrets beyond task scope }
+  /sessions/{sessionId}/events:
+    post:
+      summary: Report state, user-needed action, or sanitized error
+      parameters:
+        - { in: path, name: sessionId, required: true, schema: { type: string, format: uuid } }
+        - { in: header, name: Idempotency-Key, required: true, schema: { type: string } }
+      responses:
+        '202': { description: Event accepted }
+        '409': { description: Invalid state transition }
+  /sessions/{sessionId}/stop:
+    post:
+      summary: Stop one session without affecting peers
+      responses:
+        '202': { description: Stop requested }
+components:
+  securitySchemes:
+    deviceBearer: { type: http, scheme: bearer }

@@ -1,0 +1,97 @@
+openapi: 3.1.0
+info:
+  title: VisaFG Coordination Backend API
+  version: 0.1.0-draft
+  description: Proposed contract; provider-facing automation is outside this API and remains gated on authorization.
+servers:
+  - url: https://{host}/api/v1
+    variables:
+      host:
+        default: localhost
+security:
+  - bearerAuth: []
+paths:
+  /health:
+    get:
+      security: []
+      summary: Liveness/readiness without sensitive details
+      responses:
+        '200': { description: Healthy }
+  /applicants:
+    get:
+      summary: List applicants visible to current operator
+      responses:
+        '200': { description: Masked applicant list }
+    post:
+      summary: Create applicant
+      responses:
+        '201': { description: Created; sensitive fields masked }
+        '400': { description: Validation error }
+  /applicants/{applicantId}:
+    parameters:
+      - { in: path, name: applicantId, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: Read an authorized applicant
+      responses:
+        '200': { description: Applicant detail; sensitive fields masked by default }
+        '404': { description: Not found or not authorized }
+    patch:
+      summary: Update an authorized applicant
+      responses:
+        '200': { description: Updated }
+        '409': { description: Version conflict }
+  /booking-requests:
+    get:
+      summary: Search authorized booking requests
+      responses:
+        '200': { description: Request list }
+    post:
+      summary: Create a request with applicants and appointment preference
+      parameters:
+        - { in: header, name: Idempotency-Key, required: true, schema: { type: string, minLength: 16, maxLength: 128 } }
+      responses:
+        '201': { description: Created in draft or review state }
+        '400': { description: Validation error }
+  /booking-requests/{requestId}:
+    parameters:
+      - { in: path, name: requestId, required: true, schema: { type: string, format: uuid } }
+    get:
+      summary: Get request and redacted state history
+      responses:
+        '200': { description: Request detail }
+        '404': { description: Not found or not authorized }
+    patch:
+      summary: Update editable request fields with optimistic concurrency
+      responses:
+        '200': { description: Updated }
+        '409': { description: Version or state conflict }
+  /booking-requests/{requestId}/transitions:
+    post:
+      summary: Request an allowed state transition; server validates and audits
+      parameters:
+        - { in: path, name: requestId, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: Transition accepted }
+        '409': { description: Transition not allowed }
+  /devices/enrollments:
+    post:
+      summary: Create a short-lived, single-use enrollment challenge
+      responses:
+        '201': { description: Enrollment challenge; secret shown once }
+  /devices/{deviceId}/revoke:
+    post:
+      summary: Revoke an owned device credential
+      responses:
+        '204': { description: Revoked }
+        '404': { description: Not found or not authorized }
+  /audit-events:
+    get:
+      summary: List authorized, redacted audit events
+      responses:
+        '200': { description: Redacted audit events }
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT

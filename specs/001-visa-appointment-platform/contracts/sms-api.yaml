@@ -1,0 +1,53 @@
+openapi: 3.1.0
+info:
+  title: VisaFG Android Relay Protocol
+  version: 0.1.0-draft
+  description: Proposed opt-in, narrowly armed verification relay. Validate Android policy and consent before implementation.
+servers:
+  - url: https://{host}/relay/v1
+    variables:
+      host: { default: localhost }
+security:
+  - relayDeviceBearer: []
+paths:
+  /enroll:
+    post:
+      security: []
+      summary: Redeem one-time enrollment challenge and bind device to owner
+      responses:
+        '201': { description: Device enrollment confirmed }
+        '410': { description: Challenge expired or already used }
+  /heartbeat:
+    post:
+      summary: Report relay status and permissions without message content
+      responses:
+        '204': { description: Accepted }
+  /verification-events:
+    post:
+      summary: Submit event only while an explicit short-lived verification window is armed
+      parameters:
+        - { in: header, name: Idempotency-Key, required: true, schema: { type: string, minLength: 16, maxLength: 128 } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [clientEventId, receivedAt, senderHint, body]
+              properties:
+                clientEventId: { type: string, format: uuid }
+                receivedAt: { type: string, format: date-time }
+                senderHint: { type: string, maxLength: 128, description: Redacted or normalized sender identifier }
+                body: { type: string, maxLength: 2000, description: Transmitted only during an armed window; never log or retain beyond short processing window }
+      responses:
+        '202': { description: Accepted for unique-binding routing or safe rejection }
+        '401': { description: Device revoked or unauthenticated }
+        '409': { description: Duplicate event or no uniquely armed window }
+  /pause:
+    post:
+      summary: Pause relay immediately
+      responses:
+        '204': { description: Paused }
+components:
+  securitySchemes:
+    relayDeviceBearer: { type: http, scheme: bearer }
