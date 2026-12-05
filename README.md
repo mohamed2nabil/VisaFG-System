@@ -13,14 +13,9 @@ The former enterprise platform plan in [`specs/001-visa-appointment-platform/`](
 ## Start here
 
 1. Read [`AGENTS.md`](AGENTS.md) for constraints applying to every coding assistant.
-2. Read [the constitution](.specify/memory/constitution.md).
-3. Read the [lean product specification](docs/lean-plan/spec.md), then [lean architecture plan](docs/lean-plan/plan.md).
-4. Use the [lean tasks](docs/lean-plan/tasks.md) as the implementation queue only after the open decisions are resolved.
-5. Use the old platform files only as superseded historical context.
-
-## Spec Kit workflow
-
-The source repository `dceoy/speckit-agent-skills` documents this sequence: Constitution → Specify (or Baseline for an existing codebase) → optional Clarify → Plan → Tasks → optional Analyze → Implement. Checklist and Converge are optional quality/reconciliation utilities. This project has no existing codebase to baseline. When a compatible Spec Kit runtime is installed, initialize its project structure first; do not overwrite these authored planning documents blindly.
+2. Read the [lean product specification](docs/lean-plan/spec.md), then [lean architecture plan](docs/lean-plan/plan.md).
+3. Use the [lean tasks](docs/lean-plan/tasks.md) as the implementation queue only after the resolved decisions are reviewed.
+4. Use the old platform files only as superseded historical context.
 
 ## Historical scope
 
@@ -28,4 +23,4 @@ The former plan described a Windows desktop agent, backend, Android SMS relay, i
 
 ## Planning status
 
-The lean plan is documentation only. No implementation may start until its open `TODO(decision)` items are resolved and the owner explicitly asks to begin.
+The lean plan is documentation only. No implementation may start until the resolved decisions are reviewed and the owner explicitly asks to begin.

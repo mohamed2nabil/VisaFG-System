@@ -19,10 +19,10 @@ Acceptance test using the local mock page as the test fixture: save five synthet
 
 ## Phase 2 — Calendar monitor and notification
 
-- [ ] **T2.1** Try a plain HTTP calendar request before any browser fallback.
-- [ ] **T2.2** Enforce a configurable interval with a hard minimum of 120 seconds and jitter.
+- [ ] **T2.1** Read one public calendar page with exactly one HTTP request per cycle; do not log in or use a browser fallback for monitoring.
+- [ ] **T2.2** Enforce a 180-second interval with plus or minus 30 seconds jitter, reject configuration below 120 seconds, and use one fixed configured User-Agent.
 - [ ] **T2.3** Deduplicate slots in `sighting` and send a redacted Telegram alert only for a new matching slot.
-- [ ] **T2.4** Add 403/429/block-page exponential backoff and `needs_manual` notifications.
+- [ ] **T2.4** Add 403/429/CAPTCHA/challenge backoff at 5, 15, 30, then 60 minutes, mark `needs_manual`, and notify without retrying faster than the backoff.
 
 Acceptance test against the local mock page: reveal a mock slot, run two checks, and observe exactly one sighting and one alert; simulate 403, 429, and a block page and observe backoff plus notification without any evasion behavior.
 
@@ -44,9 +44,9 @@ Acceptance test against the local mock page: verify the mock form contains the c
 
 ## Phase 5 — Android SMS relay
 
-- [ ] **T5.1** Build the owner-consented Android-only relay enrollment and pause/revoke controls.
-- [ ] **T5.2** Accept only verification messages from the configured expected sender during an armed window.
-- [ ] **T5.3** Forward synthetic verification content to the laptop UI through the selected local mechanism, then discard the OTP and redact logs.
+- [ ] **T5.1** Build the owner-consented, sideloaded Android relay for minSdk 26/targetSdk 34 with `RECEIVE_SMS` only, foreground notification, and battery-exemption prompt.
+- [ ] **T5.2** Accept only a configured sender containing a 4–8 digit code; ignore and never store other messages.
+- [ ] **T5.3** POST through the LAN-only listener with a per-device config token, queue locally while offline, and discard the OTP after redacted processing.
 
 Acceptance test against the local mock page’s relay-status view: send a fake expected-sender code from an owned Android test device and observe a redacted laptop notification; verify wrong sender, no consent, paused, revoked, and unarmed cases are rejected without retained OTP content.
 
