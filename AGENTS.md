@@ -4,9 +4,13 @@
 
 This repository is in planning only. Do not create application code until the user explicitly asks to begin implementation and the P0 decisions in the specification's decision register are resolved. During planning, edit planning documents only.
 
+## Current source of truth
+
+The enterprise platform plan under `specs/001-visa-appointment-platform/` is superseded. For current work, read `docs/lean-plan/AGENTS.md`, then `docs/lean-plan/spec.md`, `docs/lean-plan/plan.md`, and `docs/lean-plan/tasks.md`. The lean plan is the only implementation queue.
+
 ## Read before each task
 
-Read, in order: this file; `.specify/memory/constitution.md`; the feature `spec.md`; `plan.md`; then only the task and referenced contract/data-model sections needed for the assigned work. For implementation, select one task ID (or one explicitly marked `[P]` peer) and stop at its acceptance criteria.
+Read, in order: this file; `docs/lean-plan/AGENTS.md`; `docs/lean-plan/spec.md`; `docs/lean-plan/plan.md`; then the one assigned task in `docs/lean-plan/tasks.md`. If `.specify/memory/constitution.md` is restored, read it after this file. For implementation, select one task ID and stop at its acceptance criteria.
 
 ## Low-cost model operating rules
 
