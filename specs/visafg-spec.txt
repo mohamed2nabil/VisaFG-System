@@ -1,0 +1,21 @@
+# Spec: VisaFG Lean
+
+## Goal
+A personal tool for a client booking visa appointments for his family. It watches the public calendar, alerts the client, and pre-fills the form. The client confirms himself.
+
+## User stories
+- P1: Enter family data (up to 5 people per request) and save it locally.
+- P1: Monitor the public calendar (minimum 120 s interval), send a Telegram alert, log every slot sighting with a timestamp.
+- P2: When a slot appears, open a visible browser, fill the form from saved data, stop at Confirm.
+- P2: Several requests run one after another (single, family of 3, and so on), each with its own profile folder.
+- P3: Android app relays an SMS verification code from the owner's phone to the laptop.
+- P3: Package as one Windows exe.
+
+## Requirements
+- Windows 10/11, runs 24 h, no server, SQLite file.
+- Preference per request: any date, or a chosen date.
+- Same phone number for every request.
+- Tests run against a local mock site only. Never test against the real site.
+
+## Out of scope
+IP rotation, proxies, fingerprint or user-agent changes, CAPTCHA solving, auto-submit, parallel requests, iPhone relay.

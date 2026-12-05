@@ -1,0 +1,32 @@
+# Tasks (one at a time; run the test before moving on)
+
+## Phase 0 Mock site
+Flask app with a calendar that can show or hide a slot, and a form page with a Confirm button.
+Test: toggle a slot, page shows it.
+
+## Phase 1 Family data
+Tkinter form, SQLite tables `request` and `person` (max 5 persons per request, reject the 6th).
+Test: save 5, 6th rejected, data survives restart.
+
+## Phase 2 Monitor
+Check calendar every N seconds, N >= 120 enforced in code. On a new slot: Telegram message and a row in `sighting(ts, date, request_id)`.
+Test: reveal slot on mock, one alert, one log row, no duplicate on the next check.
+
+## Phase 3 Queue
+Requests run one after another. Each request has its own profile folder. Same static IP, no proxy settings anywhere.
+Test: 2 requests run in order, never overlap, folders differ.
+
+## Phase 4 Visible fill
+Open a visible browser, fill from SQLite, stop before Confirm. No click on Confirm in code.
+Test: mock form filled correctly, nothing submitted until a human clicks.
+
+## Phase 5 Android SMS relay
+App reads the owner's incoming verification SMS (with permission) and posts it to the laptop on the local network. Android only.
+Test: send a fake code from the app, it shows up in the laptop UI.
+
+## Phase 6 Exe
+PyInstaller single exe.
+Test: runs on a clean Windows machine, phases 1 to 4 work against the mock.
+
+## Done means
+All phase tests pass, no code path contains proxy, user-agent override, CAPTCHA handling or auto-click on Confirm.

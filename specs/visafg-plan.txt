@@ -1,0 +1,12 @@
+# Plan
+Stack (defaults, changeable): Python 3.11, Playwright (visible Chromium), Tkinter, SQLite, Flask (mock site only), Kotlin (Android relay), PyInstaller (exe).
+
+Layout:
+```
+app/        db.py ui.py monitor.py telegram.py queue.py filler.py sms_server.py
+mock/       Flask mock calendar + form
+android/    SMS relay app
+tests/
+docs/lean-plan/
+```
+Phases map one to one to `tasks.md`. Each phase ends with a passing test on the mock site.
