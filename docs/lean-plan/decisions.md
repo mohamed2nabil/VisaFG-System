@@ -1,36 +1,46 @@
-# VisaFG lean-plan decisions
+# VisaFG Decision Register
 
-## D1 Provider access and polling
+Status values: `RESOLVED`, `OPEN`, `PROPOSED`. An `OPEN` item is not a product requirement and must not be implemented by assumption.
 
-- The monitor reads only the public calendar page. No login, no account, no form submission, no booking.
-- One city or center at a time, one HTTP request per cycle.
-- Interval: 180 seconds with plus or minus 30 seconds jitter. Hard minimum 120 seconds, enforced in code and rejected in config if lower.
-- On 429, 403, a CAPTCHA or a challenge page: back off 5, 15, 30, then 60 minutes, mark that request needs_manual, and notify. Never retry faster than the backoff.
-- One fixed User-Agent string from config. Never rotated.
-- No written authorization from the operator is claimed anywhere. If the operator asks the system to stop, it stops.
+## Resolved client decisions
 
-## D2 Telegram and secrets
+- **D-001 — Product shape:** Windows Desktop Agent + Central Backend + Web Dashboard + consent-based Android SMS Application.
+- **D-002 — Request size:** Each Booking Request contains 1–5 applicants. This is a per-request limit, not a total population limit.
+- **D-003 — Request independence:** Every Booking Request has its own data, state, history, task context, and Browser Session.
+- **D-004 — Large population:** The central registry supports many family members and acquaintances, including a planning scenario of about 20 children plus spouses, siblings, and other relatives.
+- **D-005 — Optional grouping:** Grouping people into linked requests is an organizational option. It is not required; the client may create one-person requests or any mixture of 1–5-person requests.
+- **D-006 — Central multi-request operation:** The system centrally manages many independent requests and may run multiple requests in parallel.
+- **D-007 — Parallelism control:** The active session count is configurable and bounded by the Windows device capacity and actual site operating limits. The exact default is a technical configuration choice, not a product blocker.
+- **D-008 — No financial scope:** No payment, money collection, Payment Gateway, Payment Module, invoice, checkout, wallet, refund, or financial ledger capability.
+- **D-009 — Authorized operating scope:** The client confirms that the intended use and operating method are authorized within the project scope. The system must respect actual site limits and stop safely at challenges or restrictions; policy verification is not a P0 blocker for this specification.
+- **D-010 — Human final action:** The system does not perform the provider's final confirmation action. The client performs any final provider action manually; the exact provider control/method is not assumed.
+- **D-011 — Planning gate:** This work closes Specification only. No application code, implementation, deployment, or repository publication starts before explicit approval.
+  - Gate status (2026-12-05): the owner explicitly authorized implementation. Application code may be created, one `T*` task at a time, within D-001–D-010. Deployment, repository publication, live-provider access, and paid services are still **not** authorized.
+- **D-012 — SMS transport:** The Android application sends eligible verification events to a lightweight HTTPS Gateway/Webhook in the Central Backend. The Windows Agent receives accepted events through an authenticated outbound backend connection; the client laptop does not require a public inbound port.
+- **D-013 — Platform baseline:** Windows 11 is the desktop baseline. Android support targets broad compatibility with ordinary Android phones; exact minimum API/device compatibility is an implementation detail.
+- **D-014 — Low-cost hosting intent:** The Gateway/Webhook should run on the smallest practical low-cost backend footprint. A large or dedicated server is not a product requirement.
+- **D-015 — MVP delivery method:** The Windows Agent receives accepted verification events through authenticated outbound HTTPS polling. WebSockets, inbound ports, and direct phone-to-laptop delivery are not required for the MVP.
 
-- Token and chat id come from .env only: TELEGRAM_BOT_TOKEN and TELEGRAM_CHAT_ID. .env is gitignored, .env.example lists the keys with empty values.
-- The recipient is the owner's own chat id, taken once from @userinfobot at setup. Not per request in v1.
-- Message text is Arabic and short: request name, center, and the dates found. No names, no passport numbers, no codes.
+## Implementation decisions (recorded 2026-12-05)
 
-## D3 Android relay
+The owner authorized implementation and delegated unresolved **technical** decisions to a documented default. Each entry gives old → new value, reason, trade-offs, affected files, and evidence. Facts about hosting, the provider, the law, and money stay `OPEN`; no code assumes them.
 
-- minSdk 26, targetSdk 34. Sideloaded APK only, never the Play Store.
-- Permissions: RECEIVE_SMS only. Do not request READ_SMS.
-- Foreground service with a persistent notification, plus the battery optimization exemption prompt.
-- Forward only a message whose sender matches a configured sender id AND which contains a 4 to 8 digit code. Everything else is ignored and never stored.
-- Send as an HTTP POST to the Windows machine on the local network, with a per-device token from config. Queue locally and retry when offline. The listener binds to the LAN interface only and is never exposed to the internet.
-- One phone number per request. One device may serve several requests only when they share that phone number.
+- **D-020 — Backend hosting:** `OPEN` (unchanged). Decided now: the backend is one self-contained service (Docker image, compose file, systemd unit; TLS ends at Caddy or at Uvicorn certificate files) with no vendor-specific dependency. Nothing is purchased, provisioned, or deployed. Evidence: none — deployment was not executed (no container runtime on the build machine).
+- **D-021 — Authentication:** `OPEN → RESOLVED (default)`. Owner: username + password hashed with stdlib `scrypt`; dashboard session cookie (HttpOnly, SameSite=Strict) whose token is stored server-side only as a SHA-256 hash; created by a CLI prompt, no default credentials. Agents and Android devices: single-use expiring enrollment codes created by the owner, exchanged for a long-lived bearer token stored only as a hash; revocation blocks all later calls. Three server-enforced scopes: `owner`, `agent`, `device`. Secrets come only from the environment; the agent refuses plain HTTP except to loopback. Reason: smallest standard design that still allows revocation. Trade-offs: opaque tokens instead of JWT (simpler, instantly revocable); no MFA in the MVP (follow-up). Files: `src/visafg/backend/auth.py`, `src/visafg/backend/api/`, `src/visafg/agent/`. Evidence: T4.3, T4.4, T5.1, T6.1.
+- **D-022 — Data platform:** `OPEN → RESOLVED (default)`. SQLite in WAL mode as the primary database through SQLAlchemy 2 + Alembic; timestamps stored in UTC; passport and phone numbers encrypted with AES-GCM under an environment key and displayed masked; backup by `VACUUM INTO` plus file copy. The task queue lives in the same database (D-030). The agent keeps no local cache of applicant data — it is held in memory only while a task runs. Reason: one owner, one agent, low write volume; zero database administration is the lowest-cost option that meets NFR-004/007. Trade-offs: single-writer engine, so the backend runs as exactly one process; no high availability. Retention/deletion/export **policy** stays `OPEN` in D-028; the mechanisms (archive, delete unreferenced people, revoke) exist. Files: `alembic/`, `src/visafg/backend/db.py`. Evidence: T4.2, T4.4.
+- **D-023 — Provider integration surface:** `OPEN` (unchanged). No live provider access was performed or is assumed. Implemented: a `ProviderAdapter` interface, a local mock provider, and a declarative site map. The agent ships only the mock site map; an unmapped center fails with `PROVIDER_NOT_CONFIGURED` and the request becomes `needs_manual`. No endpoint, selector, or page behaviour of `appointment.visafg.com` exists in code. Files: `src/visafg/agent/provider/`, `src/visafg/mockprovider/`. Evidence: mock-only (T7.2, T8.1–T8.4). See `provider-research.md`.
+- **D-024 — Android implementation details:** `OPEN → RESOLVED (default)`, except distribution. Kotlin; minSdk 26 (Android 8.0), targetSdk 34; no AndroidX or Google dependencies; permissions `RECEIVE_SMS` and `INTERNET`; token stored under an Android Keystore key. `OPEN`: signing keystore, distribution channel.
+- **D-025 — Notifications:** `OPEN` for the external channel. Implemented now: the in-dashboard notification feed backed by the `notification` entity (redacted, deduplicated, access-controlled), which FR-030/FR-032 require regardless of channel. No email/push/Telegram provider is added. `outbox_message` is deferred until a channel is chosen.
+- **D-026 — Capacity defaults:** `OPEN → RESOLVED (defaults; owner-configurable in Settings)`. Actual site limits remain `OPEN` under D-023. Defaults: 1 parallel session per agent; 120 s between availability checks per request with an enforced 60 s floor; lease 60 s renewed every 20 s; heartbeat 15 s; retry backoff 30 s × 2ⁿ capped at 10 min, 5 attempts; verification window 5 min. Reason: conservative values that respect unknown site limits.
+- **D-027 — Support/release:** `OPEN` for code signing (a certificate purchase). Implemented: `packaging/windows/agent.spec` (PyInstaller spec) + `packaging/windows/build.ps1` (PowerShell build script), auto-start registration documented, signed-update verification (Ed25519 manifest + SHA-256). `OPEN`: signing certificate, distribution. **Evidence:** T10.1 builds unsigned EXE; `docs/deployment/windows-agent.md` provides full runtime and deployment docs.
+- **D-028 — Privacy/legal operations:** `OPEN` (unchanged). No legal fact is inferred. Implemented whatever the policy turns out to be: minimization, consent flags, revocation, audit trail, no raw SMS/OTP persistence, archive and delete mechanisms. The owner must set controller, legal basis, retention duration, and notices before production use.
+- **D-029 — Stack (new):** Python 3.12; FastAPI + Uvicorn; SQLAlchemy 2 + Alembic; `cryptography` (field encryption, update signatures); `httpx`; Playwright (Python, Chromium); React + Vite + TypeScript dashboard built to static files served by the backend; Kotlin for Android; PyInstaller for Windows. Reason: free/open-source, one language across backend, agent, and mock.
+- **D-030 — Task queue (new):** database-backed durable queue (states, leases, idempotency keys) with one in-process scheduler; no Redis. Trade-off: throughput bounded by one process, adequate for the planning scale.
+- **D-031 — Provider contact location (new):** all provider interaction runs on the Windows Agent inside a request-scoped Playwright persistent context; the backend never contacts the provider. The browser is launched stock — no user-agent, viewport, locale, timezone, or stealth flags — and visible by default.
+- **D-032 — Verification delivery store (new):** in-memory and volatile. An OTP exists only until its window expires or the agent acknowledges it; a backend restart drops pending codes and the owner requests a new one. Reason: FR-028 forbids a durable OTP. Trade-off: no delivery across a restart.
+- **D-033 — Preparing the provider form (new):** owner-triggered. A match creates a notification; the owner starts the visible preparation for that request. Nothing opens a provider form automatically (FR-024).
+- **D-034 — Request transitions (new):** the validated transition table lives in `src/visafg/backend/request_state.py`. It follows spec §9 with one refinement: the owner may mark a request `completed` from any non-terminal active state, because the provider's final action is manual (D-010).
 
-## D4 Time and form fields
+## Change protocol
 
-- Timezone Africa/Cairo for scheduling and display. Store timestamps in UTC.
-- Calendar dates are taken exactly as the site shows them, with no conversion.
-- Booking form fields, located by their label and never by index: applicants count from 1 to 5; passport number per applicant; relationship for applicants 2 to 5 (father, mother, spouse, son, brother, sister); email; mobile number; SMS code.
-- If any expected label is missing or ambiguous, stop, mark needs_manual and notify. Never guess, never skip a field, never submit.
-
-## D5 Spec Kit
-
-- Spec Kit is not used. Remove the dead .specify/memory/constitution.md reference from README.md. The hard rules live in docs/lean-plan/AGENTS.md.
+Every decision change must state the decision ID, old/new value, reason, affected files, and acceptance evidence. Technical choices may refine implementation design but may not contradict D-001–D-011 without an explicit client change.

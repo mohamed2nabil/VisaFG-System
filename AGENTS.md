@@ -2,7 +2,7 @@
 
 ## Current phase
 
-This repository is in planning only. Do not create application code until the user explicitly asks to begin implementation and the P0 decisions in the specification's decision register are resolved. During planning, edit planning documents only.
+Implementation was authorized by the owner on 2026-12-05; the P0 decisions are resolved and the technical defaults are recorded in `docs/lean-plan/decisions.md`. Application code may be created, one task ID at a time. Deployment, repository publication, live-provider access, and paid services are still not authorized.
 
 ## Current source of truth
 
@@ -29,4 +29,4 @@ Do not create browser automation or networking features to evade appointment-pro
 
 ## Quality gate
 
-For any future implementation task, add/update tests only as scoped by the task, run the stated checks, report exact results, and do not proceed to dependent tasks when a check fails. (The current request is documentation-only; no tests are run.)
+For any implementation task, add/update tests only as scoped by the task, run the stated checks, report exact results, and do not proceed to dependent tasks when a check fails.

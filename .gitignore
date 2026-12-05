@@ -1,0 +1,33 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+
+# Secrets and runtime data - never commit
+.env
+.env.*
+!.env.example
+data/
+*.db
+*.db-wal
+*.db-shm
+*.keystore
+*.jks
+
+# Dashboard
+dashboard/node_modules/
+dashboard/dist/
+src/visafg/backend/static/
+dashboard/.vite/
+
+# Local toolchains
+.tools/
+
+# Android
+android/.gradle/
+android/**/build/
+android/local.properties
+
+.DS_Store
